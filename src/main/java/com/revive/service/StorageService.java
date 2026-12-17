@@ -18,7 +18,24 @@ public class StorageService {
     private final Cloudinary cloudinary;
 
     public StorageService() {
-        this.cloudinary = new Cloudinary();
+
+        String cloudName = System.getenv("CLOUDINARY_CLOUD_NAME");
+        String apiKey = System.getenv("CLOUDINARY_API_KEY");
+        String apiSecret = System.getenv("CLOUDINARY_API_SECRET");
+
+        if (cloudName == null || apiKey == null || apiSecret == null
+                || cloudName.isBlank() || apiKey.isBlank() || apiSecret.isBlank()) {
+            throw new IllegalStateException(
+                    "Cloudinary environment variables are missing."
+            );
+        }
+
+        this.cloudinary = new Cloudinary(ObjectUtils.asMap(
+                "cloud_name", cloudName,
+                "api_key", apiKey,
+                "api_secret", apiSecret,
+                "secure", true
+        ));
     }
 
     public String store(MultipartFile file) {
@@ -49,7 +66,9 @@ public class StorageService {
             Object secureUrl = result.get("secure_url");
 
             if (secureUrl == null) {
-                throw new IllegalStateException("Cloudinary did not return an image URL.");
+                throw new IllegalStateException(
+                        "Cloudinary did not return an image URL."
+                );
             }
 
             return secureUrl.toString();
