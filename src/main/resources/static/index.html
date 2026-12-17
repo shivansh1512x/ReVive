@@ -1,0 +1,437 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="Give useful things a second life with ReVive.">
+
+  <title>ReVive — Give things a second life</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- HEADER -->
+    <header class="topbar">
+
+      <a class="brand" href="#" data-view="discover" aria-label="ReVive home">
+
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M25.5 7.5c-8.8-.6-15.8 2.2-17.4 8.1-1.1 4.1 1.6 8.4 6 9.1 5.5.9 10.1-4.3 11.4-17.2Z"/>
+            <path d="M8.4 24.4c3.1-5.2 7.4-8.9 12.7-11.2"/>
+          </svg>
+        </span>
+
+        <span>re<span class="brand-accent">vive</span></span>
+
+      </a>
+
+      <nav class="desktop-nav" aria-label="Main navigation">
+
+        <button class="nav-link active" data-view="discover">
+          Discover
+        </button>
+
+        <button class="nav-link" data-view="my-items">
+          My items
+        </button>
+
+        <button class="nav-link" data-view="requests">
+          Requests
+          <span class="nav-dot" id="requestDot"></span>
+        </button>
+
+      </nav>
+
+      <div class="top-actions">
+
+        <button class="icon-btn search-toggle" id="mobileSearch" aria-label="Search">
+          <svg viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="6.8"/>
+            <path d="m16 16 4.2 4.2"/>
+          </svg>
+        </button>
+
+        <button class="avatar-btn" id="accountBtn" aria-label="Account">
+          <span id="avatarInitial">G</span>
+        </button>
+
+        <button class="primary-btn top-post" id="postTop">
+          <span>＋</span> Share an item
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+      <!-- HERO -->
+      <section class="hero" id="heroSection">
+
+        <div class="hero-copy">
+
+          <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            A little less waste. A lot more value.
+          </div>
+
+          <h1>
+            Good things<br>
+            <em>deserve</em> another life.
+          </h1>
+
+          <p>
+            Pass it on. Find what you need. Keep useful things moving.
+          </p>
+
+          <div class="hero-actions">
+
+            <button class="primary-btn" id="heroShare">
+              Share something <span>↗</span>
+            </button>
+
+            <button class="text-btn" id="exploreBtn">
+              Explore community <span>↓</span>
+            </button>
+
+          </div>
+
+          <!-- AI ASSISTANT ENTRY -->
+          <button class="text-btn ai-entry-btn" data-ai-assistant>
+            <span class="ai-entry-icon">✦</span>
+            AI Reuse Assistant
+            <span>↗</span>
+          </button>
+
+        </div>
+
+
+        <!-- HERO ART -->
+        <div class="hero-art" aria-label="Illustration of a reusable plant pot">
+
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-sun"></div>
+
+          <div class="art-card art-note">
+            <span class="note-icon">↗</span>
+            <span>Pass it on</span>
+            <small>Make room for good things.</small>
+          </div>
+
+          <div class="plant">
+
+            <div class="leaf leaf-a"></div>
+            <div class="leaf leaf-b"></div>
+            <div class="leaf leaf-c"></div>
+
+            <div class="stem"></div>
+
+            <div class="pot">
+              <div class="pot-rim"></div>
+            </div>
+
+          </div>
+
+          <div class="art-chip">
+            <span class="chip-dot"></span>
+            Give objects a new story
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- DISCOVER -->
+      <section class="content-section" id="discoverSection">
+
+        <div class="section-head">
+
+          <div>
+
+            <div class="eyebrow muted">
+              THE COMMUNITY LOOP
+            </div>
+
+            <h2 id="sectionTitle">
+              Find your next <em>good thing.</em>
+            </h2>
+
+          </div>
+
+          <button class="subtle-btn" id="refreshBtn" title="Refresh listings">
+
+            <svg viewBox="0 0 24 24">
+              <path d="M20 7v5h-5M4 17v-5h5"/>
+              <path d="M5.6 9a7 7 0 0 1 12-2L20 12M4 12l2.4 5a7 7 0 0 0 12-2"/>
+            </svg>
+
+            Refresh
+
+          </button>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTERS -->
+        <div class="toolbar">
+
+          <label class="search-box">
+
+            <svg viewBox="0 0 24 24">
+              <circle cx="10.8" cy="10.8" r="6.8"/>
+              <path d="m16 16 4.2 4.2"/>
+            </svg>
+
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search tables, books, cycles..."
+              autocomplete="off"
+            >
+
+          </label>
+
+
+          <div class="filter-tabs" role="group" aria-label="Listing type">
+
+            <button class="filter-tab active" data-filter="ALL">
+              Everything
+            </button>
+
+            <button class="filter-tab" data-filter="OFFER">
+              Available
+            </button>
+
+            <button class="filter-tab" data-filter="NEED">
+              Needed
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- CATEGORIES -->
+        <div class="category-row" id="categoryRow">
+
+          <button class="category-pill selected" data-category="All">
+            All items
+          </button>
+
+          <button class="category-pill" data-category="Furniture">
+            Furniture
+          </button>
+
+          <button class="category-pill" data-category="Electronics">
+            Electronics
+          </button>
+
+          <button class="category-pill" data-category="Books">
+            Books
+          </button>
+
+          <button class="category-pill" data-category="Home">
+            Home
+          </button>
+
+          <button class="category-pill" data-category="Other">
+            Other
+          </button>
+
+        </div>
+
+
+        <!-- RESULTS -->
+        <div class="results-meta">
+
+          <span id="resultsCount">
+            Community picks
+          </span>
+
+          <span class="live-indicator">
+            <i></i>
+            Live community
+          </span>
+
+        </div>
+
+
+        <div class="listing-grid" id="listingGrid">
+
+          <div class="loading-card">
+            <span class="loader"></span>
+            <span>Finding good things…</span>
+          </div>
+
+        </div>
+
+
+        <!-- EMPTY STATE -->
+        <div class="empty-state hidden" id="emptyState">
+
+          <div class="empty-icon">⌕</div>
+
+          <h3>Nothing here just yet.</h3>
+
+          <p>
+            Try another search or be the first to share something.
+          </p>
+
+          <button class="primary-btn" id="emptyShare">
+            Share an item
+          </button>
+
+        </div>
+
+
+        <div class="pagination-row">
+
+          <button class="subtle-btn hidden" id="loadMore">
+            Load more <span>↓</span>
+          </button>
+
+        </div>
+
+      </section>
+
+
+      <!-- COMMUNITY BANNER -->
+      <section class="mini-banner">
+
+        <div class="banner-mark">↗</div>
+
+        <div>
+          <strong>
+            One person's unused can be another's useful.
+          </strong>
+
+          <span>
+            Small exchanges make a lighter community.
+          </span>
+        </div>
+
+        <button class="text-btn" id="bannerShare">
+          Be part of it <span>↗</span>
+        </button>
+
+      </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+      <a class="brand footer-brand" href="#">
+
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32">
+            <path d="M25.5 7.5c-8.8-.6-15.8 2.2-17.4 8.1-1.1 4.1 1.6 8.4 6 9.1 5.5.9 10.1-4.3 11.4-17.2Z"/>
+            <path d="M8.4 24.4c3.1-5.2 7.4-8.9 12.7-11.2"/>
+          </svg>
+        </span>
+
+        <span>re<span class="brand-accent">vive</span></span>
+
+      </a>
+
+      <span>
+        See value. Share resources. Extend life.
+      </span>
+
+      <span>
+        © 2026 ReVive
+      </span>
+
+    </footer>
+
+  </div>
+
+
+  <!-- MOBILE NAVIGATION -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+
+    <button class="mobile-nav-item active" data-view="discover">
+
+      <span class="mnav-icon">⌂</span>
+      <small>Discover</small>
+
+    </button>
+
+    <button class="mobile-nav-item" data-view="my-items">
+
+      <span class="mnav-icon">▤</span>
+      <small>My items</small>
+
+    </button>
+
+    <button class="mobile-add" id="mobilePost" aria-label="Share an item">
+      ＋
+    </button>
+
+    <button class="mobile-nav-item" data-view="requests">
+
+      <span class="mnav-icon">↗</span>
+      <small>Requests</small>
+
+    </button>
+
+    <button class="mobile-nav-item" id="mobileAccount">
+
+      <span class="mnav-icon">○</span>
+      <small>Account</small>
+
+    </button>
+
+  </nav>
+
+
+  <!-- GENERAL MODAL -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+
+      <button class="modal-close" id="modalClose" aria-label="Close">
+        ×
+      </button>
+
+      <div id="modalContent"></div>
+
+    </section>
+
+  </div>
+
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status"></div>
+
+
+  <!-- APPLICATION SCRIPT -->
+  <script src="app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+target/
+uploads/
+.env
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
+.env.*
+!.env.example
+storage/
+*.local.properties
+application-local.properties

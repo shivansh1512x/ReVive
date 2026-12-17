@@ -1,0 +1,9 @@
+{
+  "name": "ReVive — Give things a second life",
+  "short_name": "ReVive",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#f7f8f5",
+  "description": "See value. Share resources. Extend life."
+}
