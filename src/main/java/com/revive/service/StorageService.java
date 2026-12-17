@@ -3,6 +3,7 @@ package com.revive.service;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,16 +18,15 @@ public class StorageService {
 
     private final Cloudinary cloudinary;
 
-    public StorageService() {
+    public StorageService(
+            @Value("${cloudinary.cloud-name}") String cloudName,
+            @Value("${cloudinary.api-key}") String apiKey,
+            @Value("${cloudinary.api-secret}") String apiSecret
+    ) {
 
-        String cloudName = System.getenv("CLOUDINARY_CLOUD_NAME");
-        String apiKey = System.getenv("CLOUDINARY_API_KEY");
-        String apiSecret = System.getenv("CLOUDINARY_API_SECRET");
-
-        if (cloudName == null || apiKey == null || apiSecret == null
-                || cloudName.isBlank() || apiKey.isBlank() || apiSecret.isBlank()) {
+        if (cloudName.isBlank() || apiKey.isBlank() || apiSecret.isBlank()) {
             throw new IllegalStateException(
-                    "Cloudinary environment variables are missing."
+                    "Cloudinary configuration is missing."
             );
         }
 
@@ -45,7 +45,9 @@ public class StorageService {
         }
 
         if (file.getSize() > 5L * 1024 * 1024) {
-            throw new IllegalArgumentException("Image must be 5 MB or smaller.");
+            throw new IllegalArgumentException(
+                    "Image must be 5 MB or smaller."
+            );
         }
 
         if (!ALLOWED.contains(file.getContentType())) {
