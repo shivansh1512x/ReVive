@@ -11,3 +11,7 @@ uploads/
 storage/
 *.local.properties
 application-local.properties
+
+isrgrootx1.pem
+revive_backup.sql
+revive_data.sql
