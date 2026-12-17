@@ -18,11 +18,18 @@ public class StorageService {
 
     private final Cloudinary cloudinary;
 
+
     public StorageService(
             @Value("${cloudinary.cloud-name}") String cloudName,
             @Value("${cloudinary.api-key}") String apiKey,
             @Value("${cloudinary.api-secret}") String apiSecret
+            
     ) {
+
+        System.out.println("Cloudinary config status: "
+        + "cloudName=" + !cloudName.isBlank()
+        + ", apiKey=" + !apiKey.isBlank()
+        + ", apiSecret=" + !apiSecret.isBlank());
 
         if (cloudName.isBlank() || apiKey.isBlank() || apiSecret.isBlank()) {
             throw new IllegalStateException(
