@@ -98,11 +98,10 @@ public void delete(String imageUrl) {
     try {
         URI uri = URI.create(imageUrl);
 
-        if (uri.getHost() == null ||
-            !uri.getHost().endsWith("cloudinary.com")) {
-            throw new IllegalArgumentException("Invalid Cloudinary image URL.");
-        }
-
+       if (!"https".equalsIgnoreCase(uri.getScheme()) ||
+    !"res.cloudinary.com".equalsIgnoreCase(uri.getHost())) {
+    throw new IllegalArgumentException("Invalid Cloudinary image URL.");
+}
         String path = uri.getPath();
         int uploadIndex = path.indexOf("/upload/");
 
