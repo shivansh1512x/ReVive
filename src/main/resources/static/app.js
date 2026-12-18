@@ -847,7 +847,7 @@ function formatAIResponse(value) {
    LISTING CARDS
 ================================ */
 
-function cardMarkup(item) {
+function cardMarkup(item, showDelete = false) {
   const cls = categoryClass(item.category);
   const img = imageUrl(item.imageUrl);
 
@@ -904,7 +904,7 @@ function cardMarkup(item) {
           </div>
 
           ${
-            state.view === "my-items"
+            showDelete
               ? `<button class="small-action danger"
                   data-delete="${item.id}">
                   Delete
@@ -974,7 +974,10 @@ function bindListingActions() {
 function renderListings() {
   const list = state.listings;
 
-  $("#listingGrid").innerHTML = list.map(cardMarkup).join("");
+  const showDelete = state.view === "my-items";
+
+$("#listingGrid").innerHTML =
+  list.map(item => cardMarkup(item, showDelete)).join("");
 
   $("#resultsCount").textContent =
     `${list.length} ${list.length === 1 ? "listing" : "listings"} to explore`;
@@ -1046,8 +1049,10 @@ function applyClientFilters() {
     )
   );
 
-  $("#listingGrid").innerHTML =
-    filtered.map(cardMarkup).join("");
+  const showDelete = state.view === "my-items";
+
+$("#listingGrid").innerHTML =
+  filtered.map(item => cardMarkup(item, showDelete)).join("");
 
   $("#resultsCount").textContent =
     `${filtered.length} ${filtered.length === 1 ? "listing" : "listings"} to explore`;
