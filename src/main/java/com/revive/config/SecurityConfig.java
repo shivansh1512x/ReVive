@@ -35,7 +35,17 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(provider)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/index.html", "/style.css", "/app.js", "/manifest.webmanifest", "/sw.js", "/favicon.ico").permitAll()
+               
+               .requestMatchers(
+    "/",
+    "/index.html",
+    "/style.css",
+    "/app.js",
+    "/manifest.webmanifest",
+    "/sw.js",
+    "/favicon.ico",
+    "/icons/**"
+).permitAll()
                 .requestMatchers("/api/auth/**", "/uploads/**", "/error").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/listings").permitAll()
                 .anyRequest().authenticated())
