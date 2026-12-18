@@ -44,4 +44,16 @@ public class ListingController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(Authentication auth, @PathVariable Long id) { service.delete(id, auth.getName()); }
+
+
+    @DeleteMapping("/mine/all")
+public java.util.Map<String, Object> deleteAllMine(Authentication auth) {
+    int deletedCount = service.deleteAllMine(auth.getName());
+
+    return java.util.Map.of(
+        "message", "Your listings have been deleted successfully.",
+        "deletedCount", deletedCount
+    );
+}
+
 }

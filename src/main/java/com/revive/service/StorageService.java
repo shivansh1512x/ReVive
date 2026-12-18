@@ -6,6 +6,7 @@ import com.cloudinary.utils.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import java.net.URI;
 
 import java.util.Map;
 import java.util.Set;
@@ -86,4 +87,52 @@ public class StorageService {
             throw new IllegalStateException("Image upload failed.", e);
         }
     }
+
+
+public void delete(String imageUrl) {
+
+    if (imageUrl == null || imageUrl.isBlank()) {
+        return;
+    }
+
+    try {
+        URI uri = URI.create(imageUrl);
+
+        if (uri.getHost() == null ||
+            !uri.getHost().endsWith("cloudinary.com")) {
+            throw new IllegalArgumentException("Invalid Cloudinary image URL.");
+        }
+
+        String path = uri.getPath();
+        int uploadIndex = path.indexOf("/upload/");
+
+        if (uploadIndex < 0) {
+            throw new IllegalArgumentException("Invalid Cloudinary image path.");
+        }
+
+        String publicId = path.substring(uploadIndex + 8);
+
+        publicId = publicId.replaceFirst("^v\\d+/", "");
+        publicId = publicId.replaceFirst("\\.[^./]+$", "");
+
+        if (publicId.isBlank()) {
+            throw new IllegalArgumentException("Invalid image public ID.");
+        }
+
+        Map<?, ?> result = cloudinary.uploader().destroy(
+            publicId,
+            ObjectUtils.asMap("resource_type", "image")
+        );
+
+        if (!"ok".equals(result.get("result")) &&
+            !"not found".equals(result.get("result"))) {
+            throw new IllegalStateException("Cloudinary image deletion failed.");
+        }
+
+    } catch (Exception e) {
+        throw new IllegalStateException("Image deletion failed.", e);
+    }
+}
+
+
 }

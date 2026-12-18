@@ -7,16 +7,28 @@ import com.revive.repository.*;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.util.List;
 
 @Service
 public class ListingService {
 
     private final ListingRepository listings;
     private final UserRepository users;
+    private final ItemRequestRepository requests;
+    private final StorageService storage;
 
-    public ListingService(ListingRepository listings, UserRepository users) {
+    public ListingService(
+            ListingRepository listings,
+            UserRepository users,
+            ItemRequestRepository requests,
+            StorageService storage) {
         this.listings = listings;
         this.users = users;
+        this.requests = requests;
+        this.storage = storage;
     }
 
     @Transactional
@@ -74,6 +86,47 @@ public class ListingService {
     }
 
     @Transactional
+    public int deleteAllMine(String email) {
+
+        User user = users.findByEmailIgnoreCase(email).orElseThrow();
+
+        List<Listing> owned = listings.findAllByOwnerId(user.getId());
+
+        if (owned.isEmpty()) {
+            return 0;
+        }
+
+        List<String> imageUrls = owned.stream()
+            .map(Listing::getImagePath)
+            .filter(url -> url != null && !url.isBlank())
+            .toList();
+
+        requests.deleteAllByListingOwnerId(user.getId());
+
+        listings.deleteAll(owned);
+        listings.flush();
+
+        TransactionSynchronizationManager.registerSynchronization(
+            new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    for (String url : imageUrls) {
+                        try {
+                            storage.delete(url);
+                        } catch (Exception e) {
+                            System.err.println(
+                                "ReVive: Could not delete an unused Cloudinary image."
+                            );
+                        }
+                    }
+                }
+            }
+        );
+
+        return owned.size();
+    }
+
+    @Transactional
     public ListingResponse update(Long id, String email, ListingUpdateRequest r) {
 
         Listing listing = ownedListing(id, email);
@@ -107,7 +160,6 @@ public class ListingService {
 
         if (listing.getContactPhone() == null ||
             listing.getContactPhone().isBlank()) {
-
             throw new IllegalArgumentException(
                 "The owner has not added a contact number for this listing."
             );
