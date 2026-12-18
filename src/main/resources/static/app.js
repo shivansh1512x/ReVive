@@ -826,8 +826,6 @@ async function submitAIAnalysis(event) {
   }
 }
 
-/* Safely format plain text and basic Markdown from AI */
-
 function formatAIResponse(value) {
   const escaped = escapeHtml(value);
 
@@ -905,15 +903,72 @@ function cardMarkup(item) {
             </span>
           </div>
 
-          <button class="card-action" data-open="${item.id}">
-            ${item.listingType === "NEED" ? "View need" : "View item"} ↗
-          </button>
+          ${
+            state.view === "my-items"
+              ? `<button class="small-action danger"
+                  data-delete="${item.id}">
+                  Delete
+                </button>`
+              : `<button class="card-action" data-open="${item.id}">
+                  ${item.listingType === "NEED" ? "View need" : "View item"} ↗
+                </button>`
+          }
 
         </div>
 
       </div>
     </article>
   `;
+}
+
+/* ==============================
+   DELETE MY LISTING
+================================ */
+
+async function deleteListing(id) {
+  const item = state.listings.find(x => x.id === id);
+
+  if (!item) return;
+
+  const confirmed = confirm(
+    `Remove "${item.title}" from your listings?`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await api(`/api/listings/${id}`, {
+      method: "DELETE"
+    });
+
+    state.listings = state.listings.filter(
+      x => x.id !== id
+    );
+
+    renderListings();
+
+    $("#resultsCount").textContent = "Your listings";
+
+    toast("Listing removed from ReVive.");
+
+  } catch (error) {
+    toast(error.message || "Could not remove this listing.");
+  }
+}
+
+function bindListingActions() {
+  $$("[data-open]").forEach(b =>
+    b.addEventListener("click", () =>
+      showListing(Number(b.dataset.open))
+    )
+  );
+
+  $$("[data-delete]").forEach(b =>
+    b.addEventListener("click", event => {
+      event.stopPropagation();
+      deleteListing(Number(b.dataset.delete));
+    })
+  );
 }
 
 function renderListings() {
@@ -928,11 +983,7 @@ function renderListings() {
   $("#listingGrid").classList.toggle("hidden", list.length === 0);
   $("#loadMore").classList.toggle("hidden", !state.hasMore);
 
-  $$("[data-open]").forEach(b =>
-    b.addEventListener("click", () =>
-      showListing(Number(b.dataset.open))
-    )
-  );
+  bindListingActions();
 }
 
 async function loadListings(append = false) {
@@ -1009,11 +1060,7 @@ function applyClientFilters() {
     !state.hasMore || !!state.search || state.category !== "All"
   );
 
-  $$("[data-open]").forEach(b =>
-    b.addEventListener("click", () =>
-      showListing(Number(b.dataset.open))
-    )
-  );
+  bindListingActions();
 }
 
 /* ==============================
@@ -1471,8 +1518,6 @@ function init() {
     state.page++;
     loadListings(true);
   };
-
-  /* AI Assistant entry point */
 
   $$("[data-ai-assistant]").forEach(button => {
     button.addEventListener("click", aiAssistantModal);
