@@ -1,4 +1,3 @@
-
 const API_BASE = window.REVIVE_API_BASE || "";
 const TOKEN_KEY = "revive_access_token";
 const USER_KEY = "revive_user";
@@ -906,6 +905,7 @@ function cardMarkup(item, showDelete = false) {
           ${
             showDelete
               ? `<button class="small-action danger"
+                  type="button"
                   data-delete="${item.id}">
                   Delete
                 </button>`
@@ -926,7 +926,7 @@ function cardMarkup(item, showDelete = false) {
 ================================ */
 
 async function deleteListing(id) {
-  const item = state.listings.find(x => x.id === id);
+  const item = state.listings.find(x => Number(x.id) === Number(id));
 
   if (!item) return;
 
@@ -942,10 +942,10 @@ async function deleteListing(id) {
     });
 
     state.listings = state.listings.filter(
-      x => x.id !== id
+      x => Number(x.id) !== Number(id)
     );
 
-    renderListings();
+    renderListings(true);
 
     $("#resultsCount").textContent = "Your listings";
 
@@ -965,19 +965,21 @@ function bindListingActions() {
 
   $$("[data-delete]").forEach(b =>
     b.addEventListener("click", event => {
+      event.preventDefault();
       event.stopPropagation();
+
+      if (b.disabled) return;
+
       deleteListing(Number(b.dataset.delete));
     })
   );
 }
 
-function renderListings() {
+function renderListings(showDelete = state.view === "my-items") {
   const list = state.listings;
 
-  const showDelete = state.view === "my-items";
-
-$("#listingGrid").innerHTML =
-  list.map(item => cardMarkup(item, showDelete)).join("");
+  $("#listingGrid").innerHTML =
+    list.map(item => cardMarkup(item, showDelete)).join("");
 
   $("#resultsCount").textContent =
     `${list.length} ${list.length === 1 ? "listing" : "listings"} to explore`;
@@ -1038,7 +1040,7 @@ async function loadListings(append = false) {
   }
 }
 
-function applyClientFilters() {
+function applyClientFilters(showDelete = state.view === "my-items") {
   const filtered = state.listings.filter(x =>
     (state.category === "All" ||
       x.category?.toLowerCase() === state.category.toLowerCase()) &&
@@ -1049,10 +1051,8 @@ function applyClientFilters() {
     )
   );
 
-  const showDelete = state.view === "my-items";
-
-$("#listingGrid").innerHTML =
-  filtered.map(item => cardMarkup(item, showDelete)).join("");
+  $("#listingGrid").innerHTML =
+    filtered.map(item => cardMarkup(item, showDelete)).join("");
 
   $("#resultsCount").textContent =
     `${filtered.length} ${filtered.length === 1 ? "listing" : "listings"} to explore`;
@@ -1073,7 +1073,7 @@ $("#listingGrid").innerHTML =
 ================================ */
 
 async function showListing(id) {
-  const item = state.listings.find(x => x.id === id);
+  const item = state.listings.find(x => Number(x.id) === Number(id));
 
   if (!item) return;
 
@@ -1269,6 +1269,7 @@ function showView(view) {
   $(".mini-banner").classList.toggle("hidden", view !== "discover");
 
   if (view === "discover") {
+    state.page = 0;
     loadListings();
     return;
   }
@@ -1283,6 +1284,8 @@ function showView(view) {
 }
 
 async function renderMyItems() {
+  state.view = "my-items";
+
   $("#sectionTitle").textContent = "My items";
 
   const main = $("#discoverSection");
@@ -1305,8 +1308,10 @@ async function renderMyItems() {
     const rows = data.content || [];
 
     state.listings = rows;
+    state.hasMore = false;
 
-    renderListings();
+    // Explicitly render My Items cards with Delete buttons.
+    renderListings(true);
 
     $("#resultsCount").textContent = "Your listings";
 
