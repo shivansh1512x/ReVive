@@ -958,7 +958,7 @@ async function deleteListing(id) {
     toast(error.message || "Could not delete this listing.");
   }
 }
-
+ś
 
 function bindListingActions() {
   $$("[data-open]").forEach(b =>
@@ -1543,10 +1543,13 @@ function init() {
     "serviceWorker" in navigator &&
     location.protocol.startsWith("http")
   ) {
-    navigator.serviceWorker
-      .register("./sw.js")
-      .catch(() => {});
-  }
+   navigator.serviceWorker
+  .register("./sw.js", {
+    updateViaCache: "none"
+  })
+  .then(registration => registration.update())
+  .catch(() => {});
 }
 
 document.addEventListener("DOMContentLoaded", init);
+}

@@ -1,5 +1,5 @@
 
-const CACHE = "revive-shell-v2";
+const CACHE = "revive-shell-v3";
 
 const ASSETS = [
   "/",
@@ -24,7 +24,9 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key.startsWith("revive-shell-") && key !== CACHE)
+          .filter(key =>
+            key.startsWith("revive-shell-") && key !== CACHE
+          )
           .map(key => caches.delete(key))
       )
     )
@@ -42,30 +44,32 @@ self.addEventListener("fetch", event => {
 
   if (url.origin !== self.location.origin) return;
 
-  // Do not cache API responses or authenticated data.
+  // Never cache API or authenticated responses.
   if (url.pathname.startsWith("/api/")) return;
 
   // Network-first for page navigation.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() => caches.match("/index.html"))
+      fetch(request, { cache: "no-cache" })
+        .catch(() => caches.match("/index.html"))
     );
     return;
   }
 
-  // Cache-first for static assets.
+  // Network-first for static files.
   event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-
-      return fetch(request).then(response => {
+    fetch(request, { cache: "no-cache" })
+      .then(response => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(request, copy));
+
+          caches.open(CACHE).then(cache =>
+            cache.put(request, copy)
+          );
         }
 
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(request))
   );
 });
