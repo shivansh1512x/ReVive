@@ -1550,6 +1550,6 @@ function init() {
   .then(registration => registration.update())
   .catch(() => {});
 }
+}
 
 document.addEventListener("DOMContentLoaded", init);
-}
