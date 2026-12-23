@@ -958,7 +958,7 @@ async function deleteListing(id) {
     toast(error.message || "Could not delete this listing.");
   }
 }
-ś
+
 
 function bindListingActions() {
   $$("[data-open]").forEach(b =>
