@@ -925,19 +925,22 @@ function cardMarkup(item, showDelete = false) {
    DELETE MY LISTING
 ================================ */
 
+
 async function deleteListing(id) {
-  const item = state.listings.find(x => Number(x.id) === Number(id));
+  const item = state.listings.find(
+    x => Number(x.id) === Number(id)
+  );
 
   if (!item) return;
 
   const confirmed = confirm(
-    `Remove "${item.title}" from your listings?`
+    `Permanently delete "${item.title}"? This action cannot be undone.`
   );
 
   if (!confirmed) return;
 
   try {
-    await api(`/api/listings/${id}`, {
+    await api(`/api/listings/${id}/permanent`, {
       method: "DELETE"
     });
 
@@ -949,12 +952,13 @@ async function deleteListing(id) {
 
     $("#resultsCount").textContent = "Your listings";
 
-    toast("Listing removed from ReVive.");
+    toast("Listing permanently deleted.");
 
   } catch (error) {
-    toast(error.message || "Could not remove this listing.");
+    toast(error.message || "Could not delete this listing.");
   }
 }
+
 
 function bindListingActions() {
   $$("[data-open]").forEach(b =>

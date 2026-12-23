@@ -198,4 +198,35 @@ public class ListingService {
     private String clean(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
+
+@Transactional
+public void deletePermanently(Long id, String email) {
+
+    Listing listing = ownedListing(id, email);
+
+    String imageUrl = listing.getImagePath();
+
+    requests.deleteAllByListingId(id);
+
+    listings.delete(listing);
+    listings.flush();
+
+    if (imageUrl != null && !imageUrl.isBlank()) {
+        TransactionSynchronizationManager.registerSynchronization(
+            new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    try {
+                        storage.delete(imageUrl);
+                    } catch (Exception e) {
+                        System.err.println(
+                            "ReVive: Cloudinary image cleanup failed."
+                        );
+                    }
+                }
+            }
+        );
+    }
+}
+
 }

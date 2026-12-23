@@ -6,6 +6,7 @@ import com.revive.service.ListingService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -54,6 +55,16 @@ public java.util.Map<String, Object> deleteAllMine(Authentication auth) {
         "message", "Your listings have been deleted successfully.",
         "deletedCount", deletedCount
     );
+}
+
+@DeleteMapping("/{id}/permanent")
+public ResponseEntity<Void> deletePermanently(
+        @PathVariable Long id,
+        Authentication authentication) {
+
+    service.deletePermanently(id, authentication.getName());
+
+    return ResponseEntity.noContent().build();
 }
 
 }
