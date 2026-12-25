@@ -214,9 +214,9 @@ https://github.com/shivansh1512x/ReVive
 
 ---
 
-## 💚 Our Vision
+## 💚 Vision
 
-We believe that useful things should not go to waste when someone else can benefit from them.
+I believe that useful things should not go to waste when someone else can benefit from them.
 
 Every shared item can create an opportunity to help someone and make better use of available resources.
 
